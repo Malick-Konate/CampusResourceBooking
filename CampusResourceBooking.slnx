@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CampusResourceBooking.Api/CampusResourceBooking.Api.csproj" />
+  <Project Path="CampusResourceBooking.Core/CampusResourceBooking.Core.csproj" />
+  <Project Path="CampusResourceBooking.Tests/CampusResourceBooking.Tests.csproj" />
+  <Project Path="CampusResourceBooking.Web/CampusResourceBooking.Web.csproj" />
+</Solution>
