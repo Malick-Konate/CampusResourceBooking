@@ -1,0 +1,55 @@
+@model AdminDashboardVm
+
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<partial name="_AdminNav" />
+<div class="page-heading">
+    <h1>Admin dashboard</h1>
+    <p>Manage campus resources and booking requests.</p>
+</div>
+
+@if (ViewBag.Error is string)
+{
+    <p>
+        <a class="btn btn-outline-secondary" href="@Context.Request.Path">Try again / clear filters</a>
+    </p>
+    return;
+}
+
+<div class="stats-grid">
+    <article class="panel stat">
+        <span>Resources</span>
+        <strong>@Model.Resources</strong></article>
+    <article class="panel stat">
+        <span>Pending</span>
+        <strong class="stat-pending">@Model.Pending</strong></article>
+    <article class="panel stat">
+        <span>Approved</span>
+        <strong class="stat-approved">@Model.Approved</strong></article>
+    <article class="panel stat">
+        <span>Rejected</span>
+        <strong class="stat-rejected">@Model.Rejected</strong></article>
+    <article class="panel stat">
+        <span>Cancelled</span>
+        <strong class="text-muted">@Model.Cancelled</strong></article>
+</div>
+
+<div class="feature-grid mt-4">
+    <article class="panel d-flex flex-column">
+        <h2>Booking requests</h2>
+        <p>Review pending requests and resolve scheduling conflicts.</p>
+        <a class="btn btn-primary align-self-start mt-auto" asp-action="Bookings" asp-route-status="Pending">Review requests</a>
+    </article>
+    <article class="panel d-flex flex-column">
+        <h2>Resources</h2>
+        <p>Add, edit and remove campus venues.</p>
+        <a class="btn btn-primary align-self-start mt-auto" asp-action="Resources">Manage resources</a>
+    </article>
+    <article class="panel d-flex flex-column">
+        <h2>Calendar</h2>
+        <p>See reservations across the campus.</p>
+        <a class="btn btn-primary align-self-start mt-auto" asp-action="Calendar">View calendar</a>
+    </article>
+</div>

@@ -1,0 +1,85 @@
+@model CalendarVm
+
+@{
+    ViewData["Title"] = "Booking calendar";
+    var offset = (int)Model.Month.DayOfWeek;
+    var days = DateTime.DaysInMonth(Model.Month.Year, Model.Month.Month);
+    var weeks = (offset + days + 6) / 7;
+    var previous = Model.Month.AddMonths(-1).ToString("yyyy-MM-dd");
+    var next = Model.Month.AddMonths(1).ToString("yyyy-MM-dd");
+}
+
+<partial name="_AdminNav" />
+<div class="page-heading">
+    <h1>Booking calendar</h1>
+    <p>Monthly campus schedule in Eastern time. Includes retained booking history.</p>
+</div>
+
+@if (ViewBag.Error is string)
+{
+    <p>
+        <a class="btn btn-outline-secondary" href="@Context.Request.Path">Try again / clear filters</a>
+    </p>
+    return;
+}
+
+<div class="panel calendar-panel">
+    <div class="heading-actions calendar-heading">
+        <h2>@Model.Month.ToString("MMMM yyyy")</h2>
+        <div class="actions">
+            <a class="btn btn-outline-secondary" asp-action="Calendar" asp-route-month="@previous">← Previous</a>
+            <a class="btn btn-primary" asp-action="Calendar">Today</a>
+            <a class="btn btn-outline-secondary" asp-action="Calendar" asp-route-month="@next">Next →</a>
+        </div>
+    </div>
+    <div class="calendar-legend">
+        @foreach (var status in BookingListVm.Statuses)
+        {
+            <span class="status @CampusTime.StatusClass(status)">@status</span>
+        }
+    </div>
+    <div class="calendar-scroll">
+        <table class="month-grid" aria-label="Monthly booking calendar">
+            <thead>
+                <tr>
+                    @foreach (var name in new[] { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" })
+                    {
+                        <th scope="col">@name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @for (var week = 0; week < weeks; week++)
+                {
+                    <tr>
+                        @for (var weekday = 0; weekday < 7; weekday++)
+                        {
+                            var number = week * 7 + weekday - offset + 1;
+                            if (number < 1 || number > days)
+                            {
+                                <td class="outside"></td>
+                            }
+                            else
+                            {
+                                var date = Model.Month.AddDays(number - 1);
+                                var start = CampusTime.Midnight(date);
+                                var end = CampusTime.Midnight(date.AddDays(1));
+                                var events = Model.Events.Where(e => CampusTime.AsUtc(e.Start) < end && CampusTime.AsUtc(e.End) > start).OrderBy(e => e.Start);
+                                <td class="@(date == CampusTime.Today ? "today" : "")">
+                                    <span class="calendar-day">@number</span>
+                                    @foreach (var e in events)
+                                    {
+                                        <a class="calendar-event @CampusTime.StatusClass(e.Status)" asp-controller="Bookings" asp-action="Details" asp-route-id="@e.BookingId">
+                                            <span>@CampusTime.Local(e.Start).ToString("h:mm tt") – @CampusTime.Local(e.End).ToString("h:mm tt")</span>
+                                            <strong>@e.ResourceName</strong><span>@e.Status</span>
+                                        </a>
+                                    }
+                                </td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

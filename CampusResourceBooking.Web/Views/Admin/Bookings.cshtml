@@ -1,0 +1,87 @@
+@model BookingListVm
+
+@{
+    ViewData["Title"] = "Booking requests";
+}
+
+<partial name="_AdminNav" />
+<div class="page-heading">
+    <h1>Booking requests</h1>
+    <p>Review and manage campus booking requests.</p>
+</div>
+
+@if (ViewBag.Error is string)
+{
+    <p>
+        <a class="btn btn-outline-secondary" href="@Context.Request.Path">Try again / clear filters</a>
+    </p>
+    return;
+}
+
+<form asp-action="Bookings" method="get" class="panel filters compact">
+    <div>
+        <label asp-for="Status" class="form-label">Status</label>
+        <select asp-for="Status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var status in BookingListVm.Statuses)
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label asp-for="ResourceId" class="form-label">Resource</label>
+        <select asp-for="ResourceId" class="form-select">
+            <option value="">All resources</option>
+            @foreach (var r in Model.Resources)
+            {
+                <option value="@r.Id">@r.Name</option>
+            }
+        </select>
+    </div>
+    <div class="actions">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-outline-secondary" asp-action="Bookings">Clear</a>
+    </div>
+</form>
+
+<p class="results-count">@Model.Bookings.Count booking requests · Eastern time</p>
+@if (Model.Bookings.Count == 0)
+{
+    <div class="panel empty">No matching bookings.</div>
+}
+
+<div class="request-grid">
+    @foreach (var b in Model.Bookings)
+    {
+        <article class="panel request-card">
+            <div class="heading-actions">
+                <h2>@b.ResourceName</h2>
+                <span class="status @CampusTime.StatusClass(b.Status)">@b.Status</span>
+            </div>
+            <p>
+                <strong>@b.UserFullName</strong><br /><span class="muted">@b.UserEmail</span>
+            </p>
+            <p>@CampusTime.Display(b.StartTime)<br />to @CampusTime.Display(b.EndTime)</p>
+            <p>Notes: @(b.Notes ?? "None")</p>
+            <a class="btn btn-outline-secondary btn-sm" asp-controller="Bookings" asp-action="Details" asp-route-id="@b.Id">View details</a>
+            @if (b.Status == "Pending")
+            {
+                <div class="review-actions">
+                    <form asp-action="Approve" asp-route-id="@b.Id" method="post">
+                        <button type="submit" class="btn btn-success">Approve</button>
+                    </form>
+                    <form asp-action="Reject" asp-route-id="@b.Id" method="post">
+                        <label for="reason-@b.Id" class="form-label">Rejection reason (optional)</label>
+                        <textarea class="form-control mb-2" id="reason-@b.Id" name="reason" maxlength="500" rows="2"></textarea>
+                        <button type="submit" class="btn btn-outline-danger">Reject</button>
+                    </form>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(b.RejectionReason))
+            {
+                <p class="muted">Reason: @b.RejectionReason</p>
+            }
+        </article>
+    }
+</div>

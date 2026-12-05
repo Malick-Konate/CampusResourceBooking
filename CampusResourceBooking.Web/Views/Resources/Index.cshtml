@@ -1,0 +1,69 @@
+@model ResourceListVm
+
+@{
+    ViewData["Title"] = "Resources";
+}
+
+<div class="page-heading">
+    <h1>Campus resources</h1>
+    <p>Browse campus resources and check availability.</p>
+</div>
+
+@if (ViewBag.Error is string)
+{
+    <p>
+        <a class="btn btn-outline-secondary" href="@Context.Request.Path">Try again / clear filters</a>
+    </p>
+    return;
+}
+
+<form method="get" asp-action="Index" class="panel filters">
+    <div>
+        <label asp-for="Search" class="form-label">Search</label>
+        <input asp-for="Search" class="form-control" placeholder="Name or description" />
+    </div>
+    <div>
+        <label asp-for="Category" class="form-label">Category</label>
+        <select asp-for="Category" class="form-select">
+            <option value="">All categories</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category">@category</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label asp-for="Date" class="form-label">Available on (Eastern)</label>
+        <input asp-for="Date" type="date" min="@CampusTime.Today.ToString("yyyy-MM-dd")" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+    </div>
+    <div class="actions">
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+    </div>
+</form>
+
+<p class="results-count">@Model.Resources.Count @(Model.Resources.Count == 1 ? "resource" : "resources") found</p>
+@if (Model.Resources.Count == 0)
+{
+    <div class="panel empty">No matching resources. Try different filters.</div>
+}
+
+<div class="resource-grid">
+    @foreach (var resource in Model.Resources)
+    {
+        <article class="resource-card">
+            <div class="resource-art">
+                <span>@resource.Category</span>
+            </div>
+            <div class="resource-body">
+                <h2>@resource.Name</h2>
+                <p>@resource.Description</p>
+                <div class="resource-meta flex-column">
+                    <span><strong>Location:</strong> @resource.Location</span>
+                    <span><strong>Capacity:</strong> @resource.Capacity people</span>
+                </div>
+                <a class="btn btn-primary" asp-action="Details" asp-route-id="@resource.Id" asp-route-date="@(Model.Date?.ToString("yyyy-MM-dd"))">View details</a>
+            </div>
+        </article>
+    }
+</div>
