@@ -1,0 +1,63 @@
+@model BookingDto
+
+@{
+    ViewData["Title"] = "Booking details";
+    var canCancel = Model.CanCancel && Model.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<a class="back-link" asp-action="Index">← My Bookings</a>
+<div class="page-heading">
+    <h1>Booking details</h1>
+    <p>Reservation #@Model.Id</p>
+</div>
+
+<section class="panel form-panel">
+    <div class="heading-actions">
+        <h2 class="mb-0">@Model.ResourceName</h2>
+        <span class="status @CampusTime.StatusClass(Model.Status)">@Model.Status</span>
+    </div>
+    <hr />
+    <dl class="details-list">
+        <dt>Start</dt>
+        <dd>@CampusTime.Display(Model.StartTime)</dd>
+        <dt>End</dt>
+        <dd>@CampusTime.Display(Model.EndTime)</dd>
+        <dt>Requested on</dt>
+        <dd>@CampusTime.Display(Model.CreatedAt)</dd>
+        @if (Model.ReviewedAt.HasValue)
+        {
+            <dt>Reviewed on</dt>
+            <dd>@CampusTime.Display(Model.ReviewedAt.Value)</dd>
+        }
+        <dt>Notes</dt>
+        <dd>@(string.IsNullOrWhiteSpace(Model.Notes) ? "None" : Model.Notes)</dd>
+        @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+        {
+            <dt>Rejection reason</dt>
+            <dd>@Model.RejectionReason</dd>
+        }
+        @if (Model.CancelledAt.HasValue)
+        {
+            <dt>Cancelled on</dt>
+            <dd>@CampusTime.Display(Model.CancelledAt.Value)</dd>
+        }
+    </dl>
+    <p class="text-muted small">All times are shown in Eastern time.</p>
+    <hr />
+    @if (canCancel)
+    {
+        <h2>Cancellation</h2>
+        <p>@(Model.Status == "Pending" ? "Pending requests can be cancelled before review." : "Approved bookings must be cancelled at least 24 hours before the start time.")</p>
+        <div class="actions">
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                <button class="btn btn-outline-danger" type="submit">Cancel booking</button>
+            </form>
+            <a asp-action="Index" class="btn btn-outline-secondary">Go back</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">Cancellation is not available for this booking.</p>
+        <a asp-action="Index" class="btn btn-outline-secondary">Go back</a>
+    }
+</section>

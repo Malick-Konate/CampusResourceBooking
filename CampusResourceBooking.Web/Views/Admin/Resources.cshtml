@@ -1,0 +1,60 @@
+@model List<ResourceDto>
+
+@{
+    ViewData["Title"] = "Manage resources";
+}
+
+<partial name="_AdminNav" />
+<div class="page-heading heading-actions">
+    <div>
+        <h1>Manage resources</h1>
+        <p>Add, edit or remove campus resources.</p>
+    </div>
+    <a asp-action="CreateResource" class="btn btn-primary">+ Add resource</a>
+</div>
+
+@if (ViewBag.Error is string)
+{
+    <p>
+        <a class="btn btn-outline-secondary" href="@Context.Request.Path">Try again / clear filters</a>
+    </p>
+    return;
+}
+
+<p class="results-count">@Model.Count resources</p>
+<div class="panel table-responsive p-0">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Capacity</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>
+                        <strong>@r.Name</strong>
+                    </td>
+                    <td>@r.Category</td>
+                    <td>@r.Location</td>
+                    <td>@r.Capacity</td>
+                    <td>
+                        <div class="actions flex-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="EditResource" asp-route-id="@r.Id">Edit</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="DeleteResource" asp-route-id="@r.Id">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (Model.Count == 0)
+    {
+        <p>No resources found.</p>
+    }
+</div>
