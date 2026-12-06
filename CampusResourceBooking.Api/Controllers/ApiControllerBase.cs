@@ -1,4 +1,4 @@
-﻿using CampusResourceBooking.Api.Services;
+using CampusResourceBooking.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CampusResourceBooking.Api.Controllers
@@ -16,6 +16,8 @@ namespace CampusResourceBooking.Api.Controllers
                 ServiceError.Forbidden => (StatusCodes.Status403Forbidden, "Forbidden"),
                 ServiceError.Conflict => (StatusCodes.Status409Conflict, "Conflict"),
                 ServiceError.Invalid => (StatusCodes.Status422UnprocessableEntity, "Unprocessable Entity"),
+                ServiceError.Unauthorized => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+                ServiceError.LockedOut => (StatusCodes.Status429TooManyRequests, "Too Many Requests"),
                 _ => (StatusCodes.Status500InternalServerError, "Error")
             };
 
