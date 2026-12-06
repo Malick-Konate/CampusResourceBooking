@@ -1,4 +1,4 @@
-﻿namespace CampusResourceBooking.Api.Services
+namespace CampusResourceBooking.Api.Services
 {
     // Why an operation failed. Controllers map this to an HTTP status code.
     public enum ServiceError
@@ -7,7 +7,9 @@
         NotFound,   // 404
         Forbidden,  // 403
         Conflict,   // 409 (double-booking, concurrent change, resource still in use)
-        Invalid     // 422 (valid JSON but breaks a business rule)
+        Invalid,    // 422 (valid JSON but breaks a business rule)
+        Unauthorized, // 401 (wrong email or password)
+        LockedOut   // 429 (too many failed sign-in attempts)
     }
 
     public class ServiceResult

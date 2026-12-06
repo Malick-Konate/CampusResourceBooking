@@ -1,4 +1,4 @@
-﻿using CampusResourceBooking.Api.Context;
+using CampusResourceBooking.Api.Context;
 using CampusResourceBooking.Api.Data;
 using CampusResourceBooking.Api.Models;
 using CampusResourceBooking.Api.Services;
@@ -43,15 +43,30 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
+// Identity: the API owns the user accounts, passwords and roles (Member / Admin)
+builder.Services.AddCampusIdentity();
+
 // Dependency injection
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IResourceService, ResourceService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 
 var app = builder.Build();
 
-// Apply migrations and seed resources + sample bookings (safe to run on every startup)
+// Fail fast, with a clear message, if the signing key was not provided (it is no longer in appsettings.json)
+var jwtKey = app.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "Jwt:Key is missing or shorter than 32 characters. In development run: " +
+        "dotnet user-secrets set \"Jwt:Key\" \"<random 32+ character string>\" --project CampusResourceBooking.Api. " +
+        "In containers or Azure set the environment variable Jwt__Key (from Key Vault).");
+}
+
+// Apply migrations, create the roles/demo accounts, then seed resources + sample bookings
+// (all safe to run on every startup)
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -64,6 +79,7 @@ using (var scope = app.Services.CreateScope())
     }
 
     await context.Database.MigrateAsync();
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
     await DbSeeder.SeedAsync(context, DateTime.UtcNow);
 }
 

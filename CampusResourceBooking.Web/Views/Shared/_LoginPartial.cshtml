@@ -1,13 +1,9 @@
-@using Microsoft.AspNetCore.Identity
 @using CampusResourceBooking.Web.Models
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
-@inject SignInManager<ApplicationUser> SignInManager
-@inject UserManager<ApplicationUser> UserManager
 <div class="account-nav">
-    @if (SignInManager.IsSignedIn(User))
+    @if (User.Identity?.IsAuthenticated == true)
     {
-        var currentUser = await UserManager.GetUserAsync(User);
-        var displayName = string.IsNullOrWhiteSpace(currentUser?.FullName) ? User.Identity?.Name : currentUser.FullName;
+        var displayName = User.Identity.Name;
         if (User.IsInRole("Admin"))
         {
             <span class="role-label">Admin</span>
@@ -16,14 +12,14 @@
         {
             <span class="role-label">Member</span>
         }
-        <a class="account-name" asp-area="Identity" asp-page="/Account/Manage/Index" title="@displayName">@displayName</a>
-        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
+        <span class="account-name" title="@displayName">@displayName</span>
+        <form asp-controller="Account" asp-action="Logout" method="post">
             <button type="submit" class="btn btn-outline-secondary btn-sm">Log out</button>
         </form>
     }
     else
     {
-        <a class="btn btn-outline-secondary btn-sm" asp-area="Identity" asp-page="/Account/Login">Login</a>
-        <a class="btn btn-primary btn-sm" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="Account" asp-action="Login">Login</a>
+        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Register</a>
     }
 </div>

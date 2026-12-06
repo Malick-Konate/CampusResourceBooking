@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CampusResourceBooking.Api.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261203014948_InitialCreate")]
+    [Migration("20261205230331_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
