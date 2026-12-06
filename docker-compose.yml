@@ -20,14 +20,14 @@ services:
     environment:
       ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=CampusResourceBookingDb;User Id=sa;Password=${SQL_PASSWORD};TrustServerCertificate=True"
       Jwt__Key: ${JWT_KEY}
-      Auth__ClientKey: ${CLIENT_KEY}
+      Seed__AdminPassword: ${DEMO_ADMIN_PASSWORD}
+      Seed__DemoMemberPassword: ${DEMO_PASSWORD}
     ports:
       - "7200:8080"
     depends_on:
       sqlserver:
         condition: service_healthy
     restart: on-failure
-
   web:
     build:
       context: .
