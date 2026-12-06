@@ -1,0 +1,41 @@
+@model BookingForm
+
+@{
+    ViewData["Title"] = "Request booking";
+    var resource = (ResourceDto)ViewBag.Resource;
+}
+
+<a class="back-link" asp-controller="Resources" asp-action="Details" asp-route-id="@Model.ResourceId">← Resource details</a>
+<div class="page-heading">
+    <h1>Request a booking</h1>
+    <p>@resource.Name · @resource.Location</p>
+</div>
+
+<form asp-action="Create" method="post" class="panel form-panel">
+    <input asp-for="ResourceId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="alert alert-info">Times are Eastern. Requests are pending until approved. Reservations must be between 30 minutes and 12 hours.</div>
+    <div class="form-grid">
+        <div>
+            <label asp-for="Start" class="form-label"></label>
+            <input asp-for="Start" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" required />
+            <span asp-validation-for="Start" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="End" class="form-label"></label>
+            <input asp-for="End" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" required />
+            <span asp-validation-for="End" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3 mt-3">
+        <label asp-for="Notes" class="form-label">Notes (optional)</label>
+        <textarea asp-for="Notes" rows="4" maxlength="500" class="form-control"></textarea>
+        <span asp-validation-for="Notes" class="text-danger"></span>
+    </div>
+    <div class="form-text mb-3">Maximum 500 characters.</div>
+    <hr />
+    <div class="actions">
+        <button class="btn btn-primary" type="submit">Submit request</button>
+        <a asp-controller="Resources" asp-action="Details" asp-route-id="@Model.ResourceId" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

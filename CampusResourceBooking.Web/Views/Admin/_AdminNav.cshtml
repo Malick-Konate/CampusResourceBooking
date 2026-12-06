@@ -1,0 +1,12 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var resourceActions = new[] { "Resources", "CreateResource", "EditResource", "DeleteResource" };
+    var onResources = resourceActions.Contains(action);
+}
+
+<nav class="admin-nav" aria-label="Administration">
+    <a asp-area="" asp-controller="Admin" asp-action="Index" class="@(action == "Index" ? "is-active" : "")" aria-current="@(action == "Index" ? "page" : null)">Overview</a>
+    <a asp-area="" asp-controller="Admin" asp-action="Resources" class="@(onResources ? "is-active" : "")" aria-current="@(onResources ? "page" : null)">Manage resources</a>
+    <a asp-area="" asp-controller="Admin" asp-action="Bookings" class="@(action == "Bookings" ? "is-active" : "")" aria-current="@(action == "Bookings" ? "page" : null)">Booking requests</a>
+    <a asp-area="" asp-controller="Admin" asp-action="Calendar" class="@(action == "Calendar" ? "is-active" : "")" aria-current="@(action == "Calendar" ? "page" : null)">Calendar</a>
+</nav>

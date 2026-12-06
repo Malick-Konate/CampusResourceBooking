@@ -1,0 +1,30 @@
+@model ResourceDto
+
+@{
+    ViewData["Title"] = "Delete resource";
+}
+
+<partial name="_AdminNav" />
+<a class="back-link" asp-action="Resources">← Manage resources</a>
+<div class="page-heading">
+    <h1>Delete resource</h1>
+    <p>Review the resource before confirming deletion.</p>
+</div>
+
+<section class="panel form-panel">
+    <h2>@Model.Name</h2>
+    <hr />
+    <dl class="details-list">
+        <dt>Category</dt>
+        <dd>@Model.Category</dd>
+        <dt>Location</dt>
+        <dd>@Model.Location</dd>
+        <dt>Capacity</dt>
+        <dd>@Model.Capacity people</dd>
+    </dl>
+    <p class="alert alert-warning">This permanently deletes the resource and any retained booking history associated with it. The API prevents deletion when upcoming pending or approved bookings exist.</p>
+    <form asp-action="DeleteResource" asp-route-id="@Model.Id" method="post" class="actions">
+        <button type="submit" class="btn btn-danger">Delete resource</button>
+        <a class="btn btn-outline-secondary" asp-action="Resources">Cancel</a>
+    </form>
+</section>

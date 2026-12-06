@@ -1,0 +1,56 @@
+@model ResourceForm
+
+@{
+    var id = ViewBag.ResourceId as int?;
+    var action = id.HasValue ? "EditResource" : "CreateResource";
+    ViewData["Title"] = id.HasValue ? "Edit resource" : "Add resource";
+}
+
+<partial name="_AdminNav" />
+<a class="back-link" asp-action="Resources">← Manage resources</a>
+<div class="page-heading">
+    <h1>@ViewData["Title"]</h1>
+    <p>Enter the resource information below.</p>
+</div>
+
+<form asp-action="@action" asp-route-id="@id" method="post" class="panel form-panel">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" minlength="2" maxlength="150" required />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" rows="4" maxlength="2000" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="form-grid">
+        <div>
+            <label asp-for="Category" class="form-label"></label>
+            <input asp-for="Category" class="form-control" maxlength="80" required />
+            <span asp-validation-for="Category" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Capacity" class="form-label"></label>
+            <input asp-for="Capacity" class="form-control" type="number" min="1" max="100000" required />
+            <span asp-validation-for="Capacity" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3 mt-3">
+        <label asp-for="Location" class="form-label"></label>
+        <input asp-for="Location" class="form-control" maxlength="150" required />
+        <span asp-validation-for="Location" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ImageUrl" class="form-label"></label>
+        <input asp-for="ImageUrl" type="url" class="form-control" maxlength="500" />
+        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+        <small class="muted">Optional; HTTPS images are displayed on the detail page.</small>
+    </div>
+    <hr />
+    <div class="actions">
+        <button class="btn btn-primary" type="submit">Save resource</button>
+        <a class="btn btn-outline-secondary" asp-action="Resources">Cancel</a>
+    </div>
+</form>

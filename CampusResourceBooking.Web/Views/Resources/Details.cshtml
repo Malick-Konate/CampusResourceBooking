@@ -1,0 +1,62 @@
+@model ResourceDetailsVm
+
+@{
+    ViewData["Title"] = Model.Resource.Name;
+}
+
+<a class="back-link" asp-action="Index" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">← All resources</a>
+<div class="detail-grid">
+    <article class="panel">
+        <p class="resource-category">@Model.Resource.Category</p>
+        <h1>@Model.Resource.Name</h1>
+        <p>@Model.Resource.Description</p>
+        <dl class="details-list">
+            <dt>Location</dt>
+            <dd>@Model.Resource.Location</dd>
+            <dt>Capacity</dt>
+            <dd>@Model.Resource.Capacity people</dd>
+        </dl>
+        @if (Uri.TryCreate(Model.Resource.ImageUrl, UriKind.Absolute, out var imageUri) && imageUri.Scheme == "https")
+        {
+            <img class="detail-photo" src="@imageUri.AbsoluteUri" alt="@Model.Resource.Name" referrerpolicy="no-referrer" />
+        }
+    </article>
+    <section class="panel">
+        <h2>Availability</h2>
+        <p class="muted">Campus local time (Eastern). Only approved bookings block a time slot.</p>
+        <form method="get" asp-action="Details" asp-route-id="@Model.Resource.Id" class="actions mb-3">
+            <div>
+                <label for="date" class="form-label">Date</label>
+                <input id="date" name="date" type="date" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary align-self-end">Check</button>
+        </form>
+        <h3 class="small-heading">Available times</h3>
+        @if (Model.FreeSlots.Count == 0)
+        {
+            <p>No free time on this date.</p>
+        }
+        @foreach (var slot in Model.FreeSlots)
+        {
+            <div class="time-slot free">@CampusTime.Local(slot.Start).ToString("MMM d, h:mm tt") – @CampusTime.Local(slot.End).ToString("MMM d, h:mm tt")</div>
+        }
+        <h3 class="small-heading mt-4">Reserved times</h3>
+        @if (Model.BusySlots.Count == 0)
+        {
+            <p>No approved reservations on this date.</p>
+        }
+        @foreach (var slot in Model.BusySlots)
+        {
+            <div class="time-slot busy">@CampusTime.Local(slot.Start).ToString("MMM d, h:mm tt") – @CampusTime.Local(slot.End).ToString("MMM d, h:mm tt")</div>
+        }
+        <hr class="mt-4" />
+        @if (Model.FreeSlots.Any(s => s.End - (s.Start > DateTime.UtcNow ? s.Start : DateTime.UtcNow) >= TimeSpan.FromMinutes(30)))
+        {
+            <a class="btn btn-primary mt-4" asp-controller="Bookings" asp-action="Create" asp-route-resourceId="@Model.Resource.Id" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">Request booking</a>
+        }
+        else
+        {
+            <p class="text-muted">No bookable time remains. Please choose another date.</p>
+        }
+    </section>
+</div>
