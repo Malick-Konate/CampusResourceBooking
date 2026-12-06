@@ -1,94 +1,53 @@
-﻿using CampusResourceBooking.Api.DTOs;
-using CampusResourceBooking.Api.Models;
+using CampusResourceBooking.Api.DTOs;
+using CampusResourceBooking.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace CampusResourceBooking.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class AuthController : ControllerBase
+    public class AuthController : ApiControllerBase
     {
-        public const string ClientKeyHeader = "X-Api-Key";
+        private readonly IAccountService _accountService;
 
-        private readonly IJwtTokenGenerator _tokenGenerator;
-        private readonly IConfiguration _config;
-        private readonly ILogger<AuthController> _logger;
-
-        public AuthController(IJwtTokenGenerator tokenGenerator, IConfiguration config, ILogger<AuthController> logger)
+        public AuthController(IAccountService accountService)
         {
-            _tokenGenerator = tokenGenerator;
-            _config = config;
-            _logger = logger;
+            _accountService = accountService;
         }
 
-        // Trusted endpoint used by the MVC app. ASP.NET Identity (in the MVC app) has already
-        // authenticated the user; the MVC app proves who it is with the shared client key and
-        // asks the API for a JWT carrying that user's id and roles.
+        // POST /api/auth/register
+        // Creates a Member account. The MVC app forwards the registration form here.
+        [HttpPost("register")]
+        [AllowAnonymous]
+        [ProducesResponseType(typeof(UserDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+        {
+            var result = await _accountService.RegisterAsync(request);
+            if (!result.Succeeded) return ErrorResult(result);
+
+            return StatusCode(StatusCodes.Status201Created, result.Value);
+        }
+
+        // POST /api/auth/token
+        // Email + password in, JWT out. The MVC app calls this when a user signs in and then
+        // sends the token as "Authorization: Bearer ..." on every other request.
         [HttpPost("token")]
         [AllowAnonymous]
         [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public IActionResult Token([FromBody] TokenRequest request)
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+        public async Task<IActionResult> Token([FromBody] LoginRequest request)
         {
-            var expectedKey = _config["Auth:ClientKey"];
-            Request.Headers.TryGetValue(ClientKeyHeader, out var providedKey);
+            var result = await _accountService.LoginAsync(request);
+            if (!result.Succeeded) return ErrorResult(result);
 
-            if (string.IsNullOrEmpty(expectedKey) || !KeysMatch(expectedKey, providedKey.ToString()))
-            {
-                _logger.LogWarning("Token request rejected: missing or invalid client key");
-                return Unauthorized();
-            }
-
-            // Only accept the roles the system knows about (case-insensitive), normalised to their canonical spelling
-            var roles = new List<string>();
-            foreach (var role in request.Roles)
-            {
-                var canonical = Roles.All.FirstOrDefault(r => r.Equals(role?.Trim(), StringComparison.OrdinalIgnoreCase));
-                if (canonical == null)
-                    return Problem(
-                        detail: $"Unknown role '{role}'. Valid roles are: {string.Join(", ", Roles.All)}.",
-                        statusCode: StatusCodes.Status400BadRequest,
-                        title: "Invalid role");
-
-                if (!roles.Contains(canonical)) roles.Add(canonical);
-            }
-
-            // An Admin can do everything a Member can
-            if (roles.Contains(Roles.Admin) && !roles.Contains(Roles.Member))
-                roles.Add(Roles.Member);
-
-            var claims = new List<Claim>
-            {
-                new Claim(JwtRegisteredClaimNames.Sub, request.UserId),
-                new Claim(AuthClaims.UserId, request.UserId),
-                new Claim(AuthClaims.Email, request.Email),
-                new Claim(AuthClaims.Name, string.IsNullOrWhiteSpace(request.FullName) ? request.Email : request.FullName)
-            };
-
-            foreach (var role in roles)
-            {
-                claims.Add(new Claim(AuthClaims.Role, role));
-            }
-
-            var result = _tokenGenerator.GenerateToken(claims);
-
-            _logger.LogInformation("JWT issued for user {UserId} with roles {Roles}", request.UserId, string.Join(",", roles));
-
-            return Ok(new TokenResponse { Token = result.Token, ExpiresAt = result.ExpiresAt });
-        }
-
-        // Constant-time comparison so the key can't be guessed through response timing
-        private static bool KeysMatch(string expected, string provided)
-        {
-            return CryptographicOperations.FixedTimeEquals(
-                Encoding.UTF8.GetBytes(expected),
-                Encoding.UTF8.GetBytes(provided));
+            return Ok(result.Value);
         }
     }
 }

@@ -1,0 +1,82 @@
+@model BookingListVm
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="page-heading heading-actions">
+    <div>
+        <h1>My Bookings</h1>
+        <p>View and manage your booking requests.</p>
+    </div>
+    <a asp-controller="Resources" asp-action="Index" class="btn btn-primary">Browse resources</a>
+</div>
+
+@if (ViewBag.Error is string)
+{
+    <p>
+        <a class="btn btn-outline-secondary" href="@Context.Request.Path">Try again / clear filters</a>
+    </p>
+    return;
+}
+
+<form method="get" asp-action="Index" class="panel actions mb-4">
+    <div>
+        <label asp-for="Status" class="form-label">Status</label>
+        <select asp-for="Status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var status in BookingListVm.Statuses)
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+    </div>
+    <div class="actions align-self-end">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<div class="heading-actions mb-3">
+    <span class="results-count">@Model.Bookings.Count @(Model.Bookings.Count == 1 ? "booking" : "bookings") found</span>
+    <span class="text-muted small">All times are shown in Eastern time.</span>
+</div>
+
+@if (Model.Bookings.Count == 0)
+{
+    <div class="panel empty">No bookings found. <a asp-controller="Resources" asp-action="Index">Browse resources</a> or <a asp-action="Index">clear the filter</a>.</div>
+}
+else
+{
+    <div class="panel table-responsive p-0">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Resource</th>
+                    <th scope="col">Start</th>
+                    <th scope="col">End</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model.Bookings)
+                {
+                    <tr>
+                        <td>
+                            <strong>@b.ResourceName</strong>
+                        </td>
+                        <td>@CampusTime.Display(b.StartTime)</td>
+                        <td>@CampusTime.Display(b.EndTime)</td>
+                        <td>
+                            <span class="status @CampusTime.StatusClass(b.Status)">@b.Status</span>
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@b.Id" class="btn btn-outline-secondary btn-sm">Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

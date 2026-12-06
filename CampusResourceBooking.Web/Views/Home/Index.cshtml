@@ -1,8 +1,83 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var canBook = User.IsInRole("Member") || User.IsInRole("Admin");
+    var fullName = isSignedIn ? User.Identity?.Name : null;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="page-heading">
+    <h1>Campus Resource Booking</h1>
+    <p>Reserve rooms, auditoriums and event spaces on campus.</p>
 </div>
+
+<section class="panel home-section">
+    <h2>@(string.IsNullOrWhiteSpace(fullName) ? "Welcome to CampusBook" : $"Welcome, {fullName}")</h2>
+    <p>Browse available campus resources and submit a booking request. You can check the status of your reservations under My Bookings.</p>
+    @if (canBook)
+    {
+        <div class="actions">
+            <a asp-controller="Resources" asp-action="Index" class="btn btn-primary">Browse resources</a>
+            <a asp-controller="Bookings" asp-action="Index" class="btn btn-outline-secondary">My Bookings</a>
+        </div>
+    }
+    else if (isSignedIn)
+    {
+        <p class="text-muted">Your account needs a Member role. Please contact an administrator.</p>
+    }
+    else
+    {
+        <div class="actions">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Log in</a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-secondary">Register</a>
+        </div>
+    }
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <section class="panel h-100">
+            <h2>Booking guidelines</h2>
+            <hr />
+            <ul class="booking-information mb-0">
+                <li>Minimum booking duration is 30 minutes.</li>
+                <li>Maximum booking duration is 12 hours.</li>
+                <li>All booking requests require administrator approval.</li>
+                <li>Approved bookings must be cancelled at least 24 hours in advance.</li>
+                <li>All dates and times are shown in Eastern time.</li>
+            </ul>
+        </section>
+    </div>
+    <div class="col-md-6">
+        <section class="panel h-100">
+            <h2>Booking status</h2>
+            <hr />
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="status pending">Pending</span>
+                <span>Awaiting administrator review.</span>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="status approved">Approved</span>
+                <span>Your reservation is confirmed.</span>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="status rejected">Rejected</span>
+                <span>Your booking request was declined.</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="status cancelled">Cancelled</span>
+                <span>Your reservation was withdrawn.</span>
+            </div>
+        </section>
+    </div>
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <section class="panel home-section">
+        <h2>Administration</h2>
+        <p>Manage campus resources, review booking requests and view the booking calendar.</p>
+        <div class="actions">
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-primary">Admin dashboard</a>
+        </div>
+    </section>
+}

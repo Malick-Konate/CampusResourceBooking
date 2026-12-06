@@ -1,8 +1,7 @@
-﻿namespace CampusResourceBooking.Api.Data
+namespace CampusResourceBooking.Api.Data
 {
-    // The users live in the MVC app's Identity store. The seeded bookings below reference
-    // these fixed ids, so the MVC seeder must create its users with the SAME ids
-    // (IdentityUser.Id is a plain string, so it can be set manually).
+    // Demo accounts. IdentitySeeder creates them (with these fixed ids) when a seed password
+    // is configured, and DbSeeder's sample bookings reference the same ids.
     public record SeedUser(string Id, string Email, string FullName, string Role);
 
     public static class SeedUsers
