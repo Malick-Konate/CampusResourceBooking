@@ -1,9 +1,10 @@
-﻿using CampusResourceBooking.Api.Models;
+using CampusResourceBooking.Api.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusResourceBooking.Api.Context
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
@@ -20,7 +21,13 @@ namespace CampusResourceBooking.Api.Context
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            // Identity tables (AspNetUsers, AspNetRoles...) are configured by the base class
             base.OnModelCreating(builder);
+
+            builder.Entity<ApplicationUser>(entity =>
+            {
+                entity.Property(u => u.FullName).IsRequired().HasMaxLength(200);
+            });
 
             builder.Entity<Resource>(entity =>
             {
